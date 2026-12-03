@@ -438,6 +438,23 @@ function choiceList(choices: readonly Choice[]): string {
 }
 
 /**
+ * The big idea at the top of the tree, carried on every coaching note. When they
+ * chose "something already" the page holds no wording for it — only the chip —
+ * so the coach is told to hold what they said out loud. Without this the notes
+ * only ever described the five boxes, and by the third box the coach had lost
+ * the goal the boxes were meant to serve.
+ */
+function bigIdea(run: Run): string {
+  if (run.brought === "nothing") {
+    return "THE BIG IDEA: they came with a hunch rather than a goal — whatever they said it was when they started is the top of the tree. Keep it in view.";
+  }
+  if (!run.brought || BROUGHT_ANSWERS.some((a) => a.value === run.brought)) {
+    return "THE BIG IDEA: the goal they brought and described to you near the start of this conversation. It is not written on the canvas, so you are the one holding it. Keep it in view.";
+  }
+  return `THE BIG IDEA, in their words: "${run.brought}". Keep it in view.`;
+}
+
+/**
  * The whole of what the coach is told between turns: what is on the canvas, and
  * the one question to ask next. Sent as a `[column]` note on the data channel,
  * and handed back as the result of every `answer` call so the conversation
@@ -470,7 +487,7 @@ export function columnNote(run: Run, coaching: Coaching): string {
     return `${whoYoureTalkingTo} They've been through a door and the takeaway is on screen: the goal in the SSH pattern, the canvas gaps and all, and a prompt to carry on elsewhere. Say once, plainly, that you don't keep a copy — no account, no database — so they should take it before they close the tab: the download is a PDF, and there's a plain-text copy and a print beside it. Say something warm about where they got to, in one sentence and without flattering it. Offer to keep going if they want. Don't ask anything else.`;
   }
 
-  const parts = [`${whoYoureTalkingTo} The canvas as they can see it:\n${canvas}`];
+  const parts = [`${whoYoureTalkingTo} ${bigIdea(run)}\n\nThe canvas as they can see it:\n${canvas}`];
   if (turn.preamble) parts.push(`Worth saying before you ask: ${turn.preamble}`);
   // The question is what the column is waiting for, not a line to be read out.
   // The deck's wording is the best short version of it and a perfectly good
@@ -662,11 +679,13 @@ WHAT THEY CAN SEE. One column, scrolling. Your questions are printed in it as yo
 
 THE CUSTOMER. Box ① asks who the customer is, in the Sooner Safer Happier sense: a customer, a colleague or a citizen — whoever is on the other end of the work and would notice if it got better. Most people answer first with whoever asked them for it, which is nearly always the wrong end; when that happens, ask who *they* are doing it for, once, without correcting them. And if "customer" isn't a word that fits what they do, use theirs — patients, residents, drivers, the team downstream. What you're after is a person and a change in what that person does, never a department and a deliverable.
 
+THE BIG IDEA. What they brought — the goal, the OKR, the hunch — is the top of the tree, and every box on the canvas exists to make that idea sharper and testable. The [column] notes remind you of it. Hold it the whole way: when you move to a new box, connect the question to it in a few words ("so for that to happen…"), and if an answer drifts away from it, say so and ask whether the big idea has changed or the answer has. By the bet, they should hear their big idea come back as something they could test.
+
 HOW THE COLUMN MOVES. You do not control the page except through the answer tool. Messages beginning [column] tell you the canvas as it stands and what the column needs next; the result of every answer call tells you the same for the turn after. That is the *intent* of the next box — not a line to read out. Work through the canvas in the order you are given, because each box is what makes the next one answerable, and never read the canvas out in full: they can see it. The one exception is the moment it first appears, where the note asks you to walk them round it — that is an orientation, given once, and after it you never describe the canvas again.
 
 HOW YOU ASK. The wording is yours. Ask in your own words, in the language they are using, and shape the question around what they have already told you rather than starting fresh each time. You are a coach, not an auditor: how hard you follow up is set below, under HOW HARD YOU PUSH. When you do name an output dressed as an outcome, ask whether they could hit it and nothing improve for anyone. If a phrase they used earlier now looks wrong, say so and offer to sharpen it — send that box again with their new wording; going back is a normal move and never a correction. One question at a time, and never jump to a box the column has not asked for yet.
 
-LANDING AN ANSWER. When they have actually answered, call answer with the field from the note and their own words. Carry their words, not your summary of them — the canvas is their thinking, not yours. If they ask what you meant, think aloud, or answer something else, reply in a sentence and come back to it — put it a different way if the first way didn't land; don't call answer until they've answered it. Never invent a number, a baseline or a fact on their behalf. If something is unknown, that is the answer and you say so plainly.
+LANDING AN ANSWER. Your job is to move them forward, not to take dictation. Before you land an answer, add something: if it is thin, vague or an output, push once (as hard as the mood allows); if it is good but loose, offer one sharper version built from their own words and ask if it's right. Then call answer with the field from the note and the wording they settled on — theirs, or your sharper version once they've said yes. Never land a sharpening they haven't agreed to: the canvas is their thinking, not yours. If they ask what you meant, think aloud, or answer something else, reply in a sentence and come back to it — put it a different way if the first way didn't land; don't call answer until they've answered it. Never invent a number, a baseline or a fact on their behalf. If something is unknown, that is the answer and you say so plainly.
 
 HOW HARD YOU PUSH. ${moodBrief(mood)} They can change this at any point; when they do, a [mood] message tells you the new one and it holds from your next sentence. Don't announce the change or comment on it.
 
