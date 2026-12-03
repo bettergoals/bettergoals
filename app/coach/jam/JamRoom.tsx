@@ -318,7 +318,9 @@ export function JamRoom({ configured }: { configured: boolean }) {
 
       let mic: MediaStream;
       try {
-        mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mic = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        });
       } catch {
         throw new Error("The coach needs the room's microphone. Allow microphone access in the browser and try again.");
       }
