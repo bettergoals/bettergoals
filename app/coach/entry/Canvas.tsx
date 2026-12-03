@@ -144,6 +144,7 @@ export function Canvas({ state }: { state: CanvasState }) {
           <div
             key={box.id}
             aria-current={isLit ? "true" : undefined}
+            data-lit-box={isLit ? "" : undefined}
             /* Every box is a card on the chalk now, not a wash of it (idea
                #167). `bg-white/60` on `#f7f8f5` is a box you have to look for,
                and five of those is the "dull" the reporter saw — so an unlit box
