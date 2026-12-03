@@ -310,7 +310,9 @@ export function TalkToMe({ run, coaching }: { run: Run; coaching: Coaching }) {
 
       let mic: MediaStream;
       try {
-        mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mic = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        });
       } catch {
         throw new Error(
           "I need your microphone to hear you. Allow it in the browser and try again — or type your answers instead, it's the same conversation.",

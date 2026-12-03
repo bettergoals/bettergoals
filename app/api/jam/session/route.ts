@@ -19,7 +19,7 @@ import { COLUMN_TOOLS, columnCoachInstructions } from "@/lib/voiceColumn";
  * Configuration (server-only environment, never exposed to the browser):
  *   OPENAI_API_KEY             required — unset = the jam page says it isn't switched on.
  *   OPENAI_REALTIME_MODEL      optional — default gpt-realtime-2.1 (reasoning + tool use).
- *   OPENAI_REALTIME_REASONING  optional — reasoning effort for gpt-realtime-2.x; default low.
+ *   OPENAI_REALTIME_REASONING  optional — reasoning effort for gpt-realtime-2.x; default medium.
  *                              Higher raises quality on hard turns and adds latency; a
  *                              room waiting on a reply notices latency first. Ignored for
  *                              models that don't reason (gpt-realtime, gpt-realtime-1.5).
@@ -45,7 +45,7 @@ function isReasoningModel(model: string): boolean {
 
 function reasoning(model: string): { effort: string } | undefined {
   if (!isReasoningModel(model)) return undefined;
-  return { effort: process.env.OPENAI_REALTIME_REASONING || "low" };
+  return { effort: process.env.OPENAI_REALTIME_REASONING || "medium" };
 }
 const MAX_NAMES = 20;
 
@@ -143,6 +143,10 @@ export async function POST(req: Request) {
         reasoning: reasoning(MODEL()),
         audio: {
           input: {
+            // Filters background noise and typing before turn detection hears it, so
+            // stray sounds stop cutting the coach off mid-sentence. Talk to me is one
+            // person at a laptop or headset; a jam is a room around one microphone.
+            noise_reduction: { type: column ? "near_field" : "far_field" },
             transcription: { model: "gpt-4o-mini-transcribe" },
             // "auto" balances letting a room finish a thought against replying promptly.
             // "low" waited noticeably longer before every reply; "high" would talk over people.
