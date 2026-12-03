@@ -17,6 +17,7 @@ than working it out during build.
 | [0005](0005-a-coaching-question-lives-in-its-box.md) | **A coaching question lives in its box** — the lit box says "we're here" on itself, and an answered coaching question folds behind one line instead of being read twice. Extends 0004 | Decided, 15 Sep 2026 | The column, onwards |
 | [0006](0006-sharpening-rounds-are-derived.md) | **Sharpening rounds are derived, not declared** — the coach can go back to a box that already has an answer, and where it goes is recomputed from the canvas rather than carried in the URL | Decided, 15 Sep 2026 | The coaching state model, onwards |
 | [0007](0007-the-coaches-are-briefed-on-the-pattern.md) | **The coaches are briefed on the pattern, from the constants the page renders** — one brief, built from `lib/okrPattern.ts`, reaches both coaches, so the framework the site teaches and the framework the coach coaches to cannot drift | Decided, 15 Sep 2026 | Anything that tells a coach what a good OKR looks like |
+| [0008](0008-voice-follows-the-lit-box.md) | **Voice mode follows the lit box** — while the voice coach is live, each move of the column scrolls the box being filled into view. Amends 0001's rules 5 and 6 for voice only | Decided, 3 Dec 2026 | Voice mode, onwards |
 
 Each file states the decision, the option not taken and why, the consequence we
 accept, what the affected card must now do, and what would reopen it.

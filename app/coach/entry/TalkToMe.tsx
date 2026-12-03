@@ -215,7 +215,9 @@ export function TalkToMe({ run, coaching }: { run: Run; coaching: Coaching }) {
       ownMoveRef.current = moved;
       toldRef.current = moved;
       reply({ ok: true, next: columnNote(landed.run, landed.coaching) });
-      router.push(landed.href);
+      // No jump to #live: while the coach is talking, the page follows the lit
+      // box instead (decision 0008, below).
+      router.push(landed.href, { scroll: false });
     },
     [handOver, requestResponse, router, send],
   );
@@ -431,6 +433,27 @@ export function TalkToMe({ run, coaching }: { run: Run; coaching: Coaching }) {
     tell(`They answered on the page rather than out loud.\n\n${columnNote(r, c)}`);
     requestResponse();
   }, [signature, status, requestResponse, tell]);
+
+  /**
+   * Voice mode follows the lit box — `docs/decisions/0008-voice-follows-the-lit-box.md`.
+   * While the coach is live you are listening, not reading the column, so the
+   * canvas is the thing to watch: each time the column moves, bring the box
+   * the coach is now filling into view. Only while live, only when there is a
+   * lit box, and instant under reduced motion. Typing mode is untouched and
+   * still follows decision 0001 to the letter.
+   */
+  useEffect(() => {
+    if (status !== "live") return;
+    let frame = window.requestAnimationFrame(() => {
+      frame = window.requestAnimationFrame(() => {
+        const lit = document.querySelector<HTMLElement>("[data-lit-box]");
+        if (!lit) return;
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        lit.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [signature, status]);
 
   /**
    * They picked a different mood mid-conversation — idea #188. It is a link
